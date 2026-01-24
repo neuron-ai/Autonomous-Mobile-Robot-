@@ -1,0 +1,46 @@
+cmake_minimum_required(VERSION 3.8)
+project(robot_firmware)
+
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+# ---------------- FIND PACKAGES ----------------
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)   # <-- FIX
+
+# ---------------- EXECUTABLES ----------------
+add_executable(diff_drive_node
+  script/diff_drive.cpp
+)
+
+add_executable(imu_node
+  script/imu_drive.cpp
+)
+
+# ---------------- DEPENDENCIES ----------------
+ament_target_dependencies(diff_drive_node
+  rclcpp
+  geometry_msgs
+)
+
+ament_target_dependencies(imu_node
+  rclcpp
+  sensor_msgs
+)
+
+# ---------------- LIBRARIES ----------------
+target_link_libraries(diff_drive_node
+  gpiod
+)
+
+# ---------------- INSTALL ----------------
+install(TARGETS
+  diff_drive_node
+  imu_node
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+ament_package()

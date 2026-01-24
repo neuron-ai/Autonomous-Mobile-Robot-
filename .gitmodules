@@ -1,0 +1,6 @@
+[submodule "robot_submodule/rf2o_laser_odometry"]
+	path = robot_submodule/rf2o_laser_odometry
+	url = https://github.com/Adlink-ROS/rf2o_laser_odometry.git
+[submodule "robot_submodule/sllidar_ros2"]
+	path = robot_submodule/sllidar_ros2
+	url = https://github.com/Slamtec/sllidar_ros2.git
