@@ -6,7 +6,7 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from ament_index_python.packages import get_package_share_directory
 
 def generate_launch_description():
-    pkg_share = "/home/rpi/robot_ws/src/robot_firmware/config"
+    pkg_share = "/root/robot_ws/src/robot_firmware/config"
     ekf_config_path = os.path.join(pkg_share, 'ekf.yaml')
     lidar_launch = os.path.join(
         get_package_share_directory('sllidar_ros2'),
