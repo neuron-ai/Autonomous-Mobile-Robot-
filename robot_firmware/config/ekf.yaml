@@ -34,17 +34,19 @@ ekf_filter_node:
         world_frame: odom           # Defaults to the value ofodom_frame if unspecified
 
         odom0: /odom_lbo
+        # Fuse X, Y AND Yaw (the 6th value)
         odom0_config: [true,  true,  false,
-                       false, false, false,
+                       false, false, true,  # <--- Change this to true
                        false, false, false,
                        false, false, false,
                        false, false, false]
 
         imu0:  /imu/data
+        # Fuse Angular Velocity Z AND potentially Absolute Orientation
         imu0_config: [false, false, false,
-                      false,  false, false,
+                      false,  false, true,  # <--- Fuse Absolute Orientation (Yaw)
                       false, false, false,
-                      false, false, true,
+                      false, false, true,   # Fuse Angular Velocity Z
                       false, false, false]
 
         imu0_remove_gravitational_acceleration: true
