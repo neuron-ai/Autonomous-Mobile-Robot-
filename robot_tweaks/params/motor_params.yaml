@@ -1,0 +1,14 @@
+diff_drive_node:
+  ros__parameters:
+    port: "/dev/ZLAC"
+    baud: 115200
+    slave_id: 1
+
+    wheel_radius: 0.085
+    wheel_base: 0.51
+    ticks_per_rev: 16385.0
+
+    cmd_topic: "/cmd_vel"
+    odom_topic: "/odom"
+
+    publish_tf: false

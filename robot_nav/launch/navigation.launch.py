@@ -5,7 +5,7 @@ from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 
 def generate_launch_description():
-    params_file = '/home/rpi/robot_ws/src/robot_nav/config/nav2_params.yaml'
+    params_file = '/home/rpi/robot_ws/src/robot_tweaks/params/nav2_params.yaml'
     map_yaml = LaunchConfiguration('map')
     use_sim_time = LaunchConfiguration('use_sim_time', default='false')
 

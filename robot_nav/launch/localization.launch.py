@@ -28,6 +28,8 @@ def generate_launch_description():
             'qos': '1',
             'publish_tf': 'true',
             'rtabmap_viz': 'false',
+            'Mem/InitWMWithAllNodes': 'true',
+            'RGBD/OptimizeFromGraphEnd': 'true',
         }.items()
     )
 

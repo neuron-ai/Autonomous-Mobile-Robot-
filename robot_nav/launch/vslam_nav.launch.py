@@ -6,7 +6,7 @@ from launch.substitutions import LaunchConfiguration
 
 def generate_launch_description():
 
-    params_file = '/ssd/robot_ws/src/robot_nav/config/nav2_param.yaml'
+    params_file = '/ssd/robot_ws/src/robot_tweaks/params/nav2_param.yaml'
     use_sim_time = LaunchConfiguration('use_sim_time', default='false')
 
     return LaunchDescription([
@@ -20,6 +20,7 @@ def generate_launch_description():
             name='controller_server',
             output='screen',
             parameters=[params_file, {'use_sim_time': use_sim_time}],
+            #remappings=[('cmd_vel', 'cmd_vel_nav')] 
         ),
 
         # PLANNER
@@ -29,6 +30,7 @@ def generate_launch_description():
             name='planner_server',
             output='screen',
             parameters=[params_file, {'use_sim_time': use_sim_time}],
+            #remappings=[('cmd_vel', 'cmd_vel_nav')] 
         ),
 
         # BEHAVIOR
@@ -38,6 +40,7 @@ def generate_launch_description():
             name='behavior_server',
             output='screen',
             parameters=[params_file, {'use_sim_time': use_sim_time}],
+            #remappings=[('cmd_vel', 'cmd_vel_nav')] 
         ),
 
         # BT NAVIGATOR
@@ -45,6 +48,36 @@ def generate_launch_description():
             package='nav2_bt_navigator',
             executable='bt_navigator',
             name='bt_navigator',
+            output='screen',
+            parameters=[params_file, {'use_sim_time': use_sim_time}],
+        ),
+
+        #Smoother Server
+        Node(
+            package='nav2_smoother',
+            executable='smoother_server',
+            name='smoother_server',
+            output='screen',
+            parameters=[params_file, {'use_sim_time': use_sim_time}],
+        ),
+
+        #Velocity Smoother
+        Node(
+            package='nav2_velocity_smoother',
+            executable='velocity_smoother',
+            name='velocity_smoother',
+            output='screen',
+            parameters=[params_file, {'use_sim_time': use_sim_time}],
+            remappings=[
+                ('cmd_vel', 'cmd_vel_nav'),      # Input from servers
+            ]
+        ),
+
+        #Collision Monitor
+        Node(
+            package='nav2_collision_monitor',
+            executable='collision_monitor',
+            name='collision_monitor',
             output='screen',
             parameters=[params_file, {'use_sim_time': use_sim_time}],
         ),
@@ -62,8 +95,11 @@ def generate_launch_description():
                     'controller_server',
                     'planner_server',
                     'behavior_server',
-                    'bt_navigator'
-                ]
-            }],
+                    'bt_navigator',
+                    'smoother_server',
+                    'velocity_smoother',
+                    #'collision_monitor'
+                    ]
+                }],
         ),
     ])

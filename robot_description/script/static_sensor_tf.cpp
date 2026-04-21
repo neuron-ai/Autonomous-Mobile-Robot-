@@ -4,92 +4,83 @@
 #include <memory>
 #include <vector>
 
-class StaticSensorTF : public rclcpp::Node
+class StaticTFNode : public rclcpp::Node
 {
 public:
-  StaticSensorTF() : Node("static_sensor_tf")
+  StaticTFNode() : Node("robot_static_tf")
   {
     broadcaster_ = std::make_shared<tf2_ros::StaticTransformBroadcaster>(this);
+    publishTFs();
 
-    publish_tfs();
-
-    RCLCPP_INFO(this->get_logger(), "✅ Static sensor TFs published correctly");
+    RCLCPP_INFO(this->get_logger(), "✅ Robot TF tree published");
   }
 
 private:
-  void publish_tfs()
+  void publishTFs()
   {
     std::vector<geometry_msgs::msg::TransformStamped> tfs;
 
-    // ---------------- COMMON ROTATION (IDENTITY) ----------------
-    const double qx = 0.0;
-    const double qy = 0.0;
-    const double qz = 0.0;
-    const double qw = 1.0;
+    // ===== HELPER FUNCTION =====
+    auto make_tf = [&](std::string parent, std::string child,
+                       double x, double y, double z,
+                       double qx, double qy, double qz, double qw)
+    {
+      geometry_msgs::msg::TransformStamped tf;
 
-    // ---------------- IMU TF ----------------
-    geometry_msgs::msg::TransformStamped imu_tf;
-    imu_tf.header.stamp = rclcpp::Time(0);
-    imu_tf.header.frame_id = "base_link";
-    imu_tf.child_frame_id = "imu_link";
+      tf.header.stamp = this->now();
+      tf.header.frame_id = parent;
+      tf.child_frame_id = child;
 
-    imu_tf.transform.translation.x = 0.0;
-    imu_tf.transform.translation.y = 0.0;
-    imu_tf.transform.translation.z = 0.107;
+      tf.transform.translation.x = x;
+      tf.transform.translation.y = y;
+      tf.transform.translation.z = z;
 
-    imu_tf.transform.rotation.x = qx;
-    imu_tf.transform.rotation.y = qy;
-    imu_tf.transform.rotation.z = qz;
-    imu_tf.transform.rotation.w = qw;
+      tf.transform.rotation.x = qx;
+      tf.transform.rotation.y = qy;
+      tf.transform.rotation.z = qz;
+      tf.transform.rotation.w = qw;
 
-    tfs.push_back(imu_tf);
+      tfs.push_back(tf);
+    };
 
-    // ---------------- LIDAR TF ----------------
-    geometry_msgs::msg::TransformStamped laser_tf;
-    laser_tf.header.stamp = rclcpp::Time(0);
-    laser_tf.header.frame_id = "base_link";
-    laser_tf.child_frame_id = "laser";
+    // ---------------- IMU ----------------
+    make_tf("base_link", "imu_link",
+            -0.067, 0.0, 0.179,
+            0.0, 0.0, 0.0, 1.0);
 
-    laser_tf.transform.translation.x = 0.0;
-    laser_tf.transform.translation.y = 0.0;
-    laser_tf.transform.translation.z = 0.155;
+    // ---------------- LIDAR ----------------
+    // 🔥 FIX: 180° rotation around Z axis
+    make_tf("base_link", "laser",
+            0.2188, 0.0, 0.2048,
+            0.0, 0.0, 1.0, 0.0);
 
-    laser_tf.transform.rotation.x = qx;
-    laser_tf.transform.rotation.y = qy;
-    laser_tf.transform.rotation.z = qz;
-    laser_tf.transform.rotation.w = qw;
+    // ---------------- CAMERA ----------------
+    make_tf("base_link", "camera_link",
+            0.258, 0.0, 0.3745,
+            0.0, 0.0, 0.0, 1.0);
 
-    tfs.push_back(laser_tf);
+    // ---------------- LEFT WHEEL ----------------
+    make_tf("base_link", "left_wheel_link",
+            -0.185, 0.255, 0.0475,
+            0.0, 0.0, 0.0, 1.0);
 
-    // ---------------- CAMERA TF ----------------
-    geometry_msgs::msg::TransformStamped cam_tf;
-    cam_tf.header.stamp = rclcpp::Time(0);
-    cam_tf.header.frame_id = "base_link";
-    cam_tf.child_frame_id = "camera_link";
+    // ---------------- RIGHT WHEEL ----------------
+    make_tf("base_link", "right_wheel_link",
+            -0.185, -0.255, 0.0475,
+            0.0, 0.0, 0.0, 1.0);
 
-    cam_tf.transform.translation.x = 0.0;
-    cam_tf.transform.translation.y = 0.0;
-    cam_tf.transform.translation.z = 0.20;
-
-    cam_tf.transform.rotation.x = qx;
-    cam_tf.transform.rotation.y = qy;
-    cam_tf.transform.rotation.z = qz;
-    cam_tf.transform.rotation.w = qw;
-
-    tfs.push_back(cam_tf);
-
-    // ---------------- SEND ALL ----------------
+    // ===== SEND ALL =====
     broadcaster_->sendTransform(tfs);
   }
 
   std::shared_ptr<tf2_ros::StaticTransformBroadcaster> broadcaster_;
 };
 
-// ---------------- MAIN ----------------
+// ===== MAIN =====
 int main(int argc, char **argv)
 {
   rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<StaticSensorTF>());
+  rclcpp::spin(std::make_shared<StaticTFNode>());
   rclcpp::shutdown();
   return 0;
 }
