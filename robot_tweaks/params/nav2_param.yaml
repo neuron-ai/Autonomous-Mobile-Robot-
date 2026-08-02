@@ -13,7 +13,7 @@ bt_navigator:
       plugin: "nav2_bt_navigator/NavigateToPoseNavigator"
     navigate_through_poses:
       plugin: "nav2_bt_navigator/NavigateThroughPosesNavigator"
-    default_nav_to_pose_bt_xml: "/opt/ros/humble/share/nav2_bt_navigator/behavior_trees/navigate_to_pose_w_replanning_and_recovery.xml"
+    default_nav_to_pose_bt_xml: "/ssd/robot_ws/src/robot_tweaks/config/nav2pose_w_rep_rec.xml"
 
     error_code_names:
       - compute_path_error_code
@@ -31,8 +31,8 @@ controller_server:
 
     progress_checker:
       plugin: "nav2_controller::SimpleProgressChecker"
-      required_movement_radius: 0.2
-      movement_time_allowance: 5.0
+      required_movement_radius: 0.05
+      movement_time_allowance: 10.0
     goal_checker:
       plugin: "nav2_controller::SimpleGoalChecker"
       xy_goal_tolerance: 0.25
@@ -41,28 +41,28 @@ controller_server:
     FollowPath:
       plugin: nav2_graceful_controller::GracefulController
       min_lookahead: 0.4
-      max_lookahead: 1.20
+      max_lookahead: 0.8
       initial_rotation: true
-      initial_rotation_threshold: 0.75
+      initial_rotation_threshold: 0.4
       prefer_final_rotation: true
       rotation_scaling_factor: 0.5
-      initial_rotation_tolerance: 0.5
+      initial_rotation_tolerance: 0.15
       allow_backward: false
       k_phi: 0.4 #0.4
       k_delta: 0.3 #0.3
       beta: 0.2
-      lambda: 1.0
+      lambda: 1.2
       v_linear_min: 0.05
       v_linear_max: 0.2
       v_angular_max: 0.3
-      v_angular_min_in_place: 0.15
+      v_angular_min_in_place: 0.2
       slowdown_radius: 0.7
-      use_collision_detection: true
-      in_place_collision_tolerance: 0.1
+      use_collision_detection: false
+      in_place_collision_tolerance: 0.2
       footprint_scaling_linear_vel: 0.3
       footprint_scaling_factor: 0.25
       footprint_scaling_step: 0.1
-      obstacle_cost_margin: 5
+      obstacle_cost_margin: 2
       final_rotation_search_step: 0.1
       allow_parameter_qos_overrides: true
 
@@ -77,42 +77,42 @@ local_costmap:
       width: 5
       height: 5
       resolution: 0.05
-      footprint: "[ [0.27, 0.26], [0.27, -0.26], [-0.27, -0.26], [-0.27, 0.26] ]"
-      plugins: ["voxel_layer", "obstacle_layer", "inflation_layer"]
+      footprint: "[ [0.30, 0.30], [0.30, -0.30], [-0.30, -0.30], [-0.30, 0.30] ]"
+      plugins: ["obstacle_layer", "inflation_layer"] #  "voxel_layer"
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.3
-      voxel_layer:
-        plugin: "nav2_costmap_2d::VoxelLayer"   # ← ADD THIS
-        enabled: true
-        publish_voxel_map: true
-        origin_z: 0.0
-        z_resolution: 0.05
-        z_voxels: 16
-        max_obstacle_height: 2.0
-        mark_threshold: 0
-        observation_sources: scan pointcloud
-        scan:
-          topic: /scan
-          max_obstacle_height: 2.0
-          clearing: true
-          marking: true
-          data_type: "LaserScan"
-          inf_is_valid: false
-          raytrace_max_range: 3.0
-          raytrace_min_range: 0.0
-          obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
-        pointcloud:
-          topic: /camera/camera/depth/color/points
-          data_type: "PointCloud2"
-          marking: true
-          clearing: true
-          min_obstacle_height: 0.05
-          max_obstacle_height: 0.45
-          obstacle_max_range: 2.0
-          raytrace_max_range: 2.5
+        cost_scaling_factor: 2.5
+        inflation_radius: 0.5
+      # voxel_layer:
+      #   plugin: "nav2_costmap_2d::VoxelLayer"   # ← ADD THIS
+      #   enabled: true
+      #   publish_voxel_map: true
+      #   origin_z: 0.0
+      #   z_resolution: 0.05
+      #   z_voxels: 16
+      #   max_obstacle_height: 2.0
+      #   mark_threshold: 0
+      #   observation_sources: scan pointcloud
+      #   scan:
+      #     topic: /scan
+      #     max_obstacle_height: 2.0
+      #     clearing: true
+      #     marking: true
+      #     data_type: "LaserScan"
+      #     inf_is_valid: false
+      #     raytrace_max_range: 3.0
+      #     raytrace_min_range: 0.0
+      #     obstacle_max_range: 2.5
+      #     obstacle_min_range: 0.0
+      #   pointcloud:
+      #     topic: /camera/camera/depth/color/points
+      #     data_type: "PointCloud2"
+      #     marking: true
+      #     clearing: true
+      #     min_obstacle_height: 0.05
+      #     max_obstacle_height: 0.45
+      #     obstacle_max_range: 2.0
+      #     raytrace_max_range: 2.5
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: True
@@ -122,11 +122,12 @@ local_costmap:
           data_type: "LaserScan"
           clearing: True
           marking: True
-          obstacle_max_range: 2.0
+          obstacle_max_range: 3.0
           obstacle_min_range: 0.05
-          raytrace_max_range: 2.5
+          raytrace_max_range: 4.0
           raytrace_min_range: 0.05
-          max_obstacle_height: 1.0
+          max_obstacle_height: 2.0
+        observation_persistence: 0.0
         combination_method: 1
         footprint_clearing_enabled: True
 
@@ -148,14 +149,14 @@ global_costmap:
       publish_frequency: 1.0
       global_frame: map
       robot_base_frame: base_link
-      footprint: "[ [0.27, 0.26], [0.27, -0.26], [-0.27, -0.26], [-0.27, 0.26] ]"
+      footprint: "[ [0.30, 0.30], [0.30, -0.30], [-0.30, -0.30], [-0.30, 0.30] ]"
       resolution: 0.05
       track_unknown_space: true
       width: 40
       height: 40
       origin_x: -20.0
       origin_y: -20.0
-      plugins: ["static_layer", "obstacle_layer", "voxel_layer", "inflation_layer"]
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"] #"voxel_layer"
 
       static_layer:                              # ← only ONE definition
         plugin: "nav2_costmap_2d::StaticLayer"
@@ -173,37 +174,37 @@ global_costmap:
           marking: True
           data_type: "LaserScan"
           inf_is_valid: false
-          raytrace_max_range: 3.0
-          raytrace_min_range: 0.1
-          obstacle_max_range: 2.5
-          obstacle_min_range: 0.15
+          raytrace_max_range: 4.0
+          raytrace_min_range: 0.05
+          obstacle_max_range: 3.0
+          obstacle_min_range: 0.05
         combination_method: 1
         footprint_clearing_enabled: True
 
-      voxel_layer:
-        plugin: "nav2_costmap_2d::VoxelLayer"
-        enabled: True
-        publish_voxel_map: True
-        origin_z: 0.0
-        z_resolution: 0.05
-        z_voxels: 16
-        max_obstacle_height: 2.0
-        mark_threshold: 0
-        observation_sources: scan
-        scan:
-          topic: /scan
-          max_obstacle_height: 2.0
-          clearing: True
-          marking: True
-          data_type: "LaserScan"
-          raytrace_max_range: 3.0
-          raytrace_min_range: 0.0
-          obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
+      # voxel_layer:
+      #   plugin: "nav2_costmap_2d::VoxelLayer"
+      #   enabled: True
+      #   publish_voxel_map: True
+      #   origin_z: 0.0
+      #   z_resolution: 0.05
+      #   z_voxels: 16
+      #   max_obstacle_height: 2.0
+      #   mark_threshold: 0
+      #   observation_sources: scan
+      #   scan:
+      #     topic: /scan
+      #     max_obstacle_height: 2.0
+      #     clearing: True
+      #     marking: True
+      #     data_type: "LaserScan"
+      #     raytrace_max_range: 3.0
+      #     raytrace_min_range: 0.0
+      #     obstacle_max_range: 2.5
+      #     obstacle_min_range: 0.0
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.3
+        cost_scaling_factor: 2.0
+        inflation_radius: 0.6
       always_send_full_costmap: True
   global_costmap_client:
     ros__parameters:
@@ -220,8 +221,8 @@ planner_server:
     costmap_update_timeout: 1.0
     GridBased:
       plugin: "nav2_navfn_planner/NavfnPlanner"
-      tolerance: 0.5
-      use_astar: false
+      tolerance: 0.3
+      use_astar: true
       allow_unknown: true
 
 smoother_server:
@@ -347,6 +348,6 @@ behavior_server:
     robot_base_frame: base_link
     transform_tolerance: 0.1
     simulate_ahead_time: 2.0
-    max_rotational_vel: 1.0
-    min_rotational_vel: 0.4
-    rotational_acc_lim: 3.2
+    max_rotational_vel: 0.3
+    min_rotational_vel: 0.15
+    rotational_acc_lim: 1.0

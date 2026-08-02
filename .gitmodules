@@ -1,0 +1,7 @@
+[submodule "robot_submodule/SparkFun_BNO08x_Arduino_Library"]
+	path = robot_submodule/SparkFun_BNO08x_Arduino_Library
+	url = https://github.com/sparkfun/SparkFun_BNO08x_Arduino_Library.git
+[submodule "robot_submodule/rplidar_ros"]
+	path = robot_submodule/rplidar_ros
+	url = https://github.com/Slamtec/rplidar_ros.git
+	branch = ros2

@@ -50,3 +50,12 @@ ekf_filter_node:
                       false, false, false]
 
         imu0_remove_gravitational_acceleration: true
+
+        # odom1: /visual_odom
+        # odom1_config: [true,  true,  false,  # Fuse X and Y position
+        #                 false, false, false,  # Orientation handled by IMU
+        #                 false, false, false,
+        #                 false, false, false,
+        #                 false, false, false]
+        # odom1_differential: true             # VERY IMPORTANT: Prevents jumps if V-Odom resets
+        # odom1_queue_size: 10

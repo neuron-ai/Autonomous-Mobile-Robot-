@@ -1,0 +1,5 @@
+string class_name
+---
+bool success
+string message
+interfaces/Object3DInfo object

@@ -1,0 +1,31 @@
+yolo_node:
+  ros__parameters:
+    image_topic: "/camera/camera/color/image_raw"
+    engine: "/ssd/robot_ws/src/robot_perception/models/yolo11n.pt"
+    conf: 0.6
+    task: "detect"
+    auto_start: true
+    display: false
+
+    classes:
+      - person
+      - bicycle
+      - car
+      - motorcycle
+
+yolo_depth_node:
+  ros__parameters:
+    detections_topic: "/yolo/object_detect"
+    depth_topic: "/camera/camera/aligned_depth_to_color/image_raw"
+    camera_info_topic: "/camera/camera/aligned_depth_to_color/camera_info"
+    min_depth: 0.15
+    max_depth: 6.0
+    target_frame: ""
+    tf_timeout: 0.1
+
+semantic_object_memory:
+  ros__parameters:
+    objects_topic: "/yolo_depth_node/objects_3d"
+    memory_frame: "map"
+    merge_distance: 0.35
+    max_age: 60.0

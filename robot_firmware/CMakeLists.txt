@@ -28,6 +28,10 @@ add_executable(imu_node
   script/imu_drive.cpp
 )
 
+add_executable(imu085_node 
+  script/imu085_drive.cpp
+)
+
 # ================= DEPENDENCIES =================
 ament_target_dependencies(diff_drive_node
   rclcpp
@@ -42,10 +46,16 @@ ament_target_dependencies(imu_node
   sensor_msgs
 )
 
+ament_target_dependencies(imu085_node 
+  rclcpp 
+  sensor_msgs
+)
+
 # ================= INSTALL =================
 install(TARGETS
   diff_drive_node
   imu_node
+  imu085_node
   DESTINATION lib/${PROJECT_NAME}
 )
 

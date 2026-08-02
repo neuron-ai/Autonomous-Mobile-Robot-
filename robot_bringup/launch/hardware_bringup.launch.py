@@ -63,13 +63,9 @@ def generate_launch_description():
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(realsense_launch),
             launch_arguments={
-                'depth_module.depth_profile':  '640x480x15',
-                'rgb_camera.color_profile':    '640x480x15',
-                'enable_sync':                 'true',
-                'align_depth.enable':          'true',
-                'pointcloud.enable':           'true',         # ← filter dot notation
-                'pointcloud.stream_filter':    '2',            # ← color texture
-                'pointcloud.allow_no_texture_points': 'true',  # ← NEW: full depth coverage
+                'depth_module.depth_profile': '640x480x15',
+                'rgb_camera.color_profile': '640x480x15',
+                'align_depth.enable': 'true',
             }.items()
         ),
 
