@@ -32,6 +32,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
     "msg/Pose2D.msg"
     "msg/ROI.msg"
     "srv/GetObject3D.srv"
+    "srv/GetObjectByQuery.srv"
     "srv/GetPose.srv"
     "srv/SetCircleROI.srv"
     "srv/SetColorDetectParam.srv"

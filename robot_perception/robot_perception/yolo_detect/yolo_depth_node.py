@@ -33,7 +33,7 @@ class YoloDepthNode(Node):
         self.tf_listener = TransformListener(self.tf_buffer, self)
         signal.signal(signal.SIGINT, self.shutdown)
 
-        self.declare_parameter('detections_topic', '/yolo/object_detect')
+        self.declare_parameter('detections_topic', '/yolo_node/object_detect')
         self.declare_parameter('depth_topic', '/camera/camera/aligned_depth_to_color/image_raw')
         self.declare_parameter('camera_info_topic', '/camera/camera/aligned_depth_to_color/camera_info')
         self.declare_parameter('depth_scale', 0.001)

@@ -29,6 +29,8 @@ setup(
             'yolo_depth_node = robot_perception.yolo_detect.yolo_depth_node:main',
             'semantic_object_memory = robot_perception.yolo_detect.semantic_object_memory:main',
             'nav2_object_goal = robot_perception.yolo_detect.nav2_object_goal_node:main',
+            'vector_memory_node = robot_perception.yolo_detect.vector_memory_node:main',
+            'nav2_object_query_goal = robot_perception.yolo_detect.nav2_object_query_goal_node:main',
         ],
     },
 )

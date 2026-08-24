@@ -185,7 +185,8 @@ class YoloNode(Node):
                                 for i in range(len(items)):
                                     confidence = items.conf[i].item()
                                     class_id = int(items.cls[i].item())
-                                    class_name = self.classes[class_id] if class_id < len(self.classes) else f"ID:{class_id}"
+                                    #class_name = self.classes[class_id] if class_id < len(self.classes) else f"ID:{class_id}"
+                                    class_name = self.yolo_detect.names.get(class_id, f"ID:{class_id}")
                                     color = self.colors(class_id, True)
                                     
                                     object_info = ObjectInfo()

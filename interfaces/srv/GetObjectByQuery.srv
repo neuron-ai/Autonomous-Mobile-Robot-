@@ -1,0 +1,7 @@
+string query
+float32 min_similarity
+---
+bool success
+string message
+interfaces/Object3DInfo object
+float32 similarity

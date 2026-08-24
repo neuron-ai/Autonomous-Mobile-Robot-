@@ -15,12 +15,12 @@ yolo_node:
 
 yolo_depth_node:
   ros__parameters:
-    detections_topic: "/yolo/object_detect"
+    detections_topic: "/yolo_node/object_detect"
     depth_topic: "/camera/camera/aligned_depth_to_color/image_raw"
     camera_info_topic: "/camera/camera/aligned_depth_to_color/camera_info"
     min_depth: 0.15
     max_depth: 6.0
-    target_frame: ""
+    target_frame: "map"
     tf_timeout: 0.1
 
 semantic_object_memory:

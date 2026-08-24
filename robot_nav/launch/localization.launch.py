@@ -40,7 +40,7 @@ def generate_launch_description():
             # MODE
             # -----------------------------
             'localization': 'true',
-            'database_path': '/home/orin/.ros/rtabmap.db',
+            'database_path': '/home/nano/.ros/rtabmap.db',
 
             # -----------------------------
             # SYNC (🔥 IMPORTANT FIX)
