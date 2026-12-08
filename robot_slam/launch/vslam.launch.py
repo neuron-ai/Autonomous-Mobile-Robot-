@@ -1,57 +1,59 @@
+"""Automus RTAB-Map mapping using external EKF odometry."""
+
 from launch import LaunchDescription
-from launch_ros.actions import Node
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch_ros.substitutions import FindPackageShare
+from pathlib import Path
+from datetime import datetime
+
+
+def launch_rtabmap(context):
+    database = Path(LaunchConfiguration("database_path").perform(context)).expanduser().resolve()
+    if database.exists():
+        raise RuntimeError(f"Mapping database already exists; choose a new path: {database}")
+    if not database.parent.is_dir():
+        raise RuntimeError(f"Database directory does not exist: {database.parent}")
+
+    arguments = {
+        "rgb_topic": "/camera/camera/color/image_raw",
+        "depth_topic": "/camera/camera/aligned_depth_to_color/image_raw",
+        "camera_info_topic": "/camera/camera/color/camera_info",
+        "frame_id": "base_link",
+        "map_frame_id": "map",
+        "subscribe_scan": "true",
+        "scan_topic": "/scan",
+        "odom_topic": "/odom",
+        "visual_odometry": "false",
+        "icp_odometry": "false",
+        "publish_tf_odom": "false",
+        "publish_tf_map": "true",
+        "approx_sync": "true",
+        "sync_queue_size": "30",
+        "topic_queue_size": "30",
+        "wait_for_transform": "0.5",
+        "qos": "2",
+        "use_sim_time": "false",
+        "rtabmap_viz": "false",
+        "rviz": "false",
+        "localization": "false",
+        "database_path": str(database),
+    }
+    return [IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(PathJoinSubstitution([
+            FindPackageShare("rtabmap_launch"), "launch", "rtabmap.launch.py"
+        ])),
+        launch_arguments=arguments.items(),
+    )]
+
 
 def generate_launch_description():
-
     return LaunchDescription([
-
-        Node(
-            package='rtabmap_odom',
-            executable='rgbd_odometry',
-            name='rgbd_odometry',
-            output='screen',
-            parameters=[{
-                'frame_id': 'base_link',
-                'odom_frame_id': 'odom',
-                'subscribe_depth': True,
-                'subscribe_rgb': True,
-                'approx_sync': True,
-                'queue_size': 30,
-                'publish_tf': True
-            }],
-            remappings=[
-                ('rgb/image', '/camera/camera/color/image_raw'),
-                ('depth/image', '/camera/camera/aligned_depth_to_color/image_raw'),
-                ('rgb/camera_info', '/camera/camera/color/camera_info')
-            ]
+        DeclareLaunchArgument(
+            "database_path",
+            default_value=datetime.now().strftime("/tmp/automus_slam_%Y%m%d_%H%M%S.db"),
+            description="Path to a new mapping database.",
         ),
-        # The stray hyphen was right here - it has been removed.
-        Node(
-            package='rtabmap_slam',
-            executable='rtabmap',
-            name='rtabmap',
-            output='screen',
-            parameters=[{
-                'frame_id': 'base_link',
-                'odom_frame_id': 'odom',
-                'subscribe_depth': True,
-                'subscribe_rgb': True,
-                'subscribe_scan': True,
-                'approx_sync': True,
-                'RGBD/LinearUpdate': '0.05',
-                'RGBD/AngularUpdate': '0.05',
-                'Mem/NotLinkedNodesKept': False,
-                'Mem/STMSize': 30,
-                'Reg/Strategy': 1,
-                'Grid/FromDepth': True,
-                'Grid/RangeMax': '5.0'
-            }],
-            remappings=[
-                ('rgb/image', '/camera/camera/color/image_raw'),
-                ('depth/image', '/camera/camera/aligned_depth_to_color/image_raw'),
-                ('rgb/camera_info', '/camera/camera/color/camera_info'),
-                ('scan', '/scan'),
-                ('/rtabmap/map', '/map') # Added this to ensure Nav2 sees the map
-            ]
-        )
+        OpaqueFunction(function=launch_rtabmap),
     ])

@@ -1,0 +1,14 @@
+# Jetson Orin Nano / Ubuntu 24.04 / Python 3.12
+# Install a PyTorch build compatible with Orin SM 8.7 separately.
+# Install CUDA-enabled CTranslate2 from source; do not use its generic PyPI ARM wheel.
+numpy>=1.26,<2.0
+sounddevice>=0.4.6,<0.6
+faster-whisper>=1.1,<2.0
+transformers>=4.45,<5.0
+accelerate>=0.30,<2.0
+huggingface-hub>=0.25,<1.0
+safetensors>=0.4
+python-dotenv>=1.0
+langgraph>=0.2.50,<1.0
+
+# Optional neural TTS: install piper-tts in a compatible separate environment if necessary.

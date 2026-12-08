@@ -1,105 +1,76 @@
-import os
+"""Run the protected Nav2 stack with an external RTAB-Map map and TF."""
+
+from pathlib import Path
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch_ros.actions import Node
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
+
 
 def generate_launch_description():
+    use_sim_time = ParameterValue(LaunchConfiguration('use_sim_time'), value_type=bool)
+    tweaks_share = Path(get_package_share_directory('robot_tweaks'))
+    params_file = str(tweaks_share / 'params' / 'nav2_param.yaml')
 
-    params_file = '/ssd/robot_ws/src/robot_tweaks/params/nav2_param.yaml'
-    use_sim_time = LaunchConfiguration('use_sim_time', default='false')
-
-    return LaunchDescription([
-
+    actions = [
         DeclareLaunchArgument('use_sim_time', default_value='false'),
+        DeclareLaunchArgument('map_id', default_value=''),
+    ]
+    lifecycle_names = []
 
-        # CONTROLLER
-        Node(
-            package='nav2_controller',
-            executable='controller_server',
-            name='controller_server',
-            output='screen',
-            parameters=[params_file, {'use_sim_time': use_sim_time}],
-            #remappings=[('cmd_vel', 'cmd_vel_nav')] 
-        ),
+    def add_server(package, name, *, remappings=None, overrides=None):
+        actions.append(Node(
+            package=package,
+            executable=name,
+            name=name,
+            parameters=[params_file, {'use_sim_time': use_sim_time, **(overrides or {})}],
+            remappings=remappings,
+        ))
+        lifecycle_names.append(name)
 
-        # PLANNER
-        Node(
-            package='nav2_planner',
-            executable='planner_server',
-            name='planner_server',
-            output='screen',
-            parameters=[params_file, {'use_sim_time': use_sim_time}],
-            #remappings=[('cmd_vel', 'cmd_vel_nav')] 
-        ),
+    # Configure the controller first so its footprint is available to collision monitoring.
+    add_server('nav2_planner', 'planner_server')
+    velocity_output = [('cmd_vel', '/cmd_vel_nav')]
+    add_server('nav2_controller', 'controller_server', remappings=velocity_output)
+    add_server('nav2_smoother', 'smoother_server')
+    add_server('nav2_behaviors', 'behavior_server', remappings=velocity_output)
+    # add_server('nav2_velocity_smoother', 'velocity_smoother', remappings=[
+    #     ('cmd_vel', '/cmd_vel_navgation'),
+    #     ('cmd_vel_smoothed', '/cmd_vel_smoothed'),
+    # ])
+    add_server('nav2_collision_monitor', 'collision_monitor')
 
-        # BEHAVIOR
-        Node(
-            package='nav2_behaviors',
-            executable='behavior_server',
-            name='behavior_server',
-            output='screen',
-            parameters=[params_file, {'use_sim_time': use_sim_time}],
-            #remappings=[('cmd_vel', 'cmd_vel_nav')] 
-        ),
+    add_server('nav2_bt_navigator', 'bt_navigator', remappings=[
+        ('navigate_to_pose', '/navigate_to_pose'),
+        ('navigate_through_poses', '/navigate_through_poses'),
+    ], overrides={
+        'default_nav_to_pose_bt_xml': str(tweaks_share / 'config' / 'nav2pose_w_rep_rec.xml'),
+    })
 
-        # BT NAVIGATOR
-        Node(
-            package='nav2_bt_navigator',
-            executable='bt_navigator',
-            name='bt_navigator',
-            output='screen',
-            parameters=[params_file, {'use_sim_time': use_sim_time}],
-        ),
-
-        #Smoother Server
-        Node(
-            package='nav2_smoother',
-            executable='smoother_server',
-            name='smoother_server',
-            output='screen',
-            parameters=[params_file, {'use_sim_time': use_sim_time}],
-        ),
-
-        #Velocity Smoother
-        Node(
-            package='nav2_velocity_smoother',
-            executable='velocity_smoother',
-            name='velocity_smoother',
-            output='screen',
-            parameters=[params_file, {'use_sim_time': use_sim_time}],
-            remappings=[
-                ('cmd_vel', 'cmd_vel_nav'),      # Input from servers
-            ]
-        ),
-
-        #Collision Monitor
-        Node(
-            package='nav2_collision_monitor',
-            executable='collision_monitor',
-            name='collision_monitor',
-            output='screen',
-            parameters=[params_file, {'use_sim_time': use_sim_time}],
-        ),
-
-        # LIFECYCLE MANAGER
+    actions.extend([
+        # Node(
+        #     package='robot_navigation_manager',
+        #     executable='motion_supervisor',
+        # ),
+        # Node(
+        #     package='robot_navigation_manager',
+        #     executable='navigation_manager',
+        #     parameters=[{
+        #         'map_id': ParameterValue(LaunchConfiguration('map_id'), value_type=str),
+        #         'use_sim_time': use_sim_time,
+        #     }],
+        # ),
         Node(
             package='nav2_lifecycle_manager',
             executable='lifecycle_manager',
             name='lifecycle_manager_navigation',
-            output='screen',
             parameters=[{
                 'use_sim_time': use_sim_time,
                 'autostart': True,
-                'node_names': [
-                    'controller_server',
-                    'planner_server',
-                    'behavior_server',
-                    'bt_navigator',
-                    'smoother_server',
-                    'velocity_smoother',
-                    #'collision_monitor'
-                    ]
-                }],
+                'node_names': lifecycle_names,
+            }],
         ),
     ])
+    return LaunchDescription(actions)

@@ -19,7 +19,7 @@ public:
         this->declare_parameter<double>("wheel_base", 0.51);
         this->declare_parameter<double>("ticks_per_rev", 16385.0);
 
-        this->declare_parameter<std::string>("cmd_topic", "/cmd_vel");
+        this->declare_parameter<std::string>("cmd_topic", "/cmd_vel_drive");
         this->declare_parameter<std::string>("odom_topic", "/encoder_odom");
 
         this->declare_parameter<bool>("publish_tf", false);

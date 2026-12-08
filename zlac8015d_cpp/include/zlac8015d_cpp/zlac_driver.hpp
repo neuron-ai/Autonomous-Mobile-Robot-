@@ -28,6 +28,7 @@ public:
 private:
     modbus_t* ctx_;
     int slave_id_;
+    bool connected_ = false;
 
     uint16_t int16ToRegister(int value);
 };

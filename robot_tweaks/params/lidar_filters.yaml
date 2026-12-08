@@ -1,0 +1,36 @@
+scan_to_scan_filter_chain:
+  ros__parameters:
+
+    filter1:
+      name: left_enclosure
+      type: laser_filters/LaserScanBoxFilter
+      params:
+        box_frame: base_link
+
+        min_x: 0.14
+        max_x: 0.18
+
+        min_y: 0.185
+        max_y: 0.225
+
+        min_z: 0.19
+        max_z: 0.22
+
+        invert: false
+
+    filter2:
+      name: right_enclosure
+      type: laser_filters/LaserScanBoxFilter
+      params:
+        box_frame: base_link
+
+        min_x: 0.14
+        max_x: 0.18
+
+        min_y: -0.225
+        max_y: -0.185
+
+        min_z: 0.19
+        max_z: 0.22
+
+        invert: false

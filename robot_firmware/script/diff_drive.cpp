@@ -110,7 +110,35 @@ private:
 
   void cmdVelCallback(const geometry_msgs::msg::Twist::SharedPtr msg)
   {
-    last_cmd_time_ = now();
+    last_cmd_time_ = now();Permanent IMU deployment passed, and stationary hardware validation is complete. Standard hardware bringup now owns the corrected IMU. The independent staged IMU service is inactive. Motor safety changes remain proposed and await approval.
+Deployment and acceptance
+I verified the approved source and executable checksums, stopped the transient IMU, confirmed I²C release, and gracefully stopped the old bringup. I atomically promoted the validated binary to /ssd/robot_ws/build/robot_firmware/imu_node. The production install symlink and the drive and BNO085 executable checksums were preserved. No package was rebuilt.
+- Active: Standard hardware bringup PID 18102, managed by transient user unit automus-hardware-bringup.service, with IMU child PID 18120. The unit keeps the standard launch independent of SSH. No persistent systemd configuration was added.
+- Promoted SHA-256: 7a27f74452b0e9053d76911b01c9919f35063ab8f39ddccc002ba2e6d6e7b336
+- Rollback backup: /ssd/robot_ws/deployment-backups/imu-f01-f02.HNW3vZ/ contains the original binary, symlink, permissions record, and checksum manifests. The original binary retained SHA-256 628949624050423ce358959de1c542df875e7ca01e5bea83ecb4475cd33aaaea. No rollback was performed.
+One 30-second synchronized acceptance run passed. Two independent passive receivers captured identical header sets. Statistics were calculated after collection.
+Stream	Samples per receiver	Rate	Max absolute Z rate	Largest header gap
+Encoder	600	20.000 Hz	0 rad/s	52.18 ms
+IMU	1,500	50.000 Hz	0.004363 rad/s	21.25 ms
+EKF	900	30.007 Hz	0.001502 rad/s	41.22 ms
+
+
+The historical −0.279253 rad/s IMU value did not recur, and the EKF stayed below the 0.10 rad/s cutoff. The IMU had one ROS publisher and one visible I²C owner. No velocity publisher or relevant hardware warning was observed during acceptance. All ten previously validated TF edges were present, including odom → base_link and the sensor frames.
+
+Timing: Neither receiver saw the historical 159.97 ms IMU gap. Peak IMU receipt age differed between receivers, 8.61 ms versus 10.92 ms, while their header sets matched exactly. The result shows receipt timing can differ between observers. The cause of the earlier gap remains unresolved. No five-minute repeat or timing configuration change was made.
+Motor safety proposal · approval pending
+Work	Minimum proposed production changes
+Drive watchdog and safe startup	Update robot_firmware/script/diff_drive_node.cpp and the ZLAC driver implementation and header as needed. Start disabled, check initialization and zero-speed acknowledgements, and require explicit arming. Use a steady-clock command timeout. Request zero promptly on explicit stop, timeout, disarm, or invalid selected input. Reject nonfinite, unsupported, and out-of-range inputs before RPM conversion. Leave encoder calculations intact.
+Communication failure handling	Latch transport faults, bound I/O waits, and prevent encoder reads from delaying stop writes. Attempt zero and disable when the bus is available. Require explicit rearm after recovery. Verify controller-side command-loss protection and the independent physical stop path before powered validation.
+Motion ownership and arbitration	Add an exclusive-owner supervisor under robot_bringup, with its build and manifest entries. Update the applicable Nav2 launch and velocity YAML, hardware bringup and motor YAML, and the selected MQTT bridge. Separate manual and autonomous inputs and route both through common smoothing and collision protection to a single final drive topic. Idle zeros confer no ownership. Manual takeover inhibits motion, cancels the active goal, and waits for terminal cancellation and stationary feedback before granting a fresh manual lease. Release, disconnect, or lease expiry leaves motion stopped. Autonomy resumes only explicitly with a fresh goal.
+
+
+Offline regression tests: Use fake time, mocked Modbus, and mocked ROS and Nav2 action endpoints. Cover failed startup acknowledgements, zero and timeout, NaN/Inf and bounds, stale or queued commands, blocked reads and failed writes, shutdown, fault recovery and rearm, competing claims, idle zeros, failed cancellation, loss of collision filtering, and single ownership of the final drive topic.
+
+Remaining gate: Powered operation awaits motor-safety implementation and separate validation. IMU covariance, encoder covariance, intermittent delivery gaps, and full IMU initialization and calibration verification are recorded as nonblocking for stationary or simulated work unless new evidence changes that assessment.
+
+I updated the local [development history](/home/sk/automus_knowledge/docs/DEVELOPMENT_HISTORY.md), [system architecture](/home/sk/automus_knowledge/docs/SYSTEM_ARCHITECTURE.md), and [development plan](/home/sk/automus_knowledge/docs/DEVELOPMENT_PLAN.md). No production source or ROS parameters were changed, and no control commands or physical movement occurred.
+ChatGPT Web handover: Corrected IMU promoted into the normal production package with the original binary backed up and motor and BNO085 binaries preserved. Standard bringup owns the sole IMU. The 30-second two-receiver stationary acceptance passed, including TF connectivity and the yaw safety gate. Stationary hardware validation is complete. Motor watchdog and command ownership implementation await approval.
 
     double v = msg->linear.x;
     double w = msg->angular.z;

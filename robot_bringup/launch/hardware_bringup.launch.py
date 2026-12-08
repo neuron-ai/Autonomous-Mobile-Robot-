@@ -1,7 +1,7 @@
 import os
 from launch import LaunchDescription
-from launch_ros.actions import Node
-from launch.actions import IncludeLaunchDescription
+from launch_ros.actions import Node, SetRemap
+from launch.actions import GroupAction, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from ament_index_python.packages import get_package_share_directory
 
@@ -11,6 +11,7 @@ def generate_launch_description():
 
     ekf_config_path = os.path.join(pkg_config, 'ekf.yaml')
     motor_params_path = os.path.join(pkg_params, 'motor_params.yaml')
+    lidar_params_path = os.path.join(pkg_params, 'lidar_filters.yaml')
 
     lidar_launch = os.path.join(
         get_package_share_directory('rplidar_ros'),
@@ -52,22 +53,49 @@ def generate_launch_description():
         ),
 
         # ================= LIDAR =================
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(lidar_launch),   
-            launch_arguments={
-                'serial_port': '/dev/LIDAR',
-            }.items()
-        ),
+        GroupAction(scoped=True, actions=[
+            SetRemap(
+                    src='/scan',
+                    dst='/scan_raw'
+                ),
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(lidar_launch),
+                launch_arguments={'serial_port': '/dev/LIDAR'}.items(),
+            ),
+        ]),
+
+        # ================= LIDAR SELF-FILTER =================
+
+        Node(
+            package='laser_filters',
+            executable='scan_to_scan_filter_chain',
+            name='scan_to_scan_filter_chain',
+            output='screen',
+
+            parameters=[
+                lidar_params_path
+            ],
+
+            remappings=[
+                ('scan', '/scan_raw'),
+                ('scan_filtered', '/scan'),
+            ]),
 
         # ================= REALSENSE =================
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(realsense_launch),
-            launch_arguments={
-                'depth_module.depth_profile': '640x480x15',
-                'rgb_camera.color_profile': '640x480x15',
-                'align_depth.enable': 'true',
-            }.items()
-        ),
+        GroupAction(scoped=True, actions=[
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(realsense_launch),
+                launch_arguments={
+                    'enable_depth': 'true',
+                    'depth_module.depth_profile': '640x480x15',
+                    'enable_color': 'true',
+                    'rgb_camera.color_profile': '640x480x15',
+                    'align_depth.enable': 'true',
+                    'enable_gyro': 'false',
+                    'enable_accel': 'false',
+                }.items(),
+            ),
+        ]),
 
         # ================= EKF =================
         Node(

@@ -13,7 +13,6 @@ bt_navigator:
       plugin: "nav2_bt_navigator::NavigateToPoseNavigator"
     navigate_through_poses:
       plugin: "nav2_bt_navigator::NavigateThroughPosesNavigator"
-    default_nav_to_pose_bt_xml: "/ssd/robot_ws/src/robot_tweaks/config/nav2pose_w_rep_rec.xml"
 
     error_code_names:
       - compute_path_error_code
@@ -21,6 +20,8 @@ bt_navigator:
 
 controller_server:
   ros__parameters:
+    enable_stamped_cmd_vel: false
+    odom_topic: /odom
     controller_frequency: 20.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.001
@@ -82,7 +83,7 @@ local_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 2.5
-        inflation_radius: 0.5
+        inflation_radius: 0.45
       # voxel_layer:
       #   plugin: "nav2_costmap_2d::VoxelLayer"   # ← ADD THIS
       #   enabled: true
@@ -204,7 +205,7 @@ global_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 2.0
-        inflation_radius: 0.6
+        inflation_radius: 0.45
       always_send_full_costmap: True
   global_costmap_client:
     ros__parameters:
@@ -251,6 +252,7 @@ waypoint_follower:
 
 velocity_smoother:
   ros__parameters:
+    enable_stamped_cmd_vel: false
     smoothing_frequency: 20.0
     stamp_smoothed_velocity_with_smoothing_time: False
     scale_velocities: False
@@ -259,33 +261,33 @@ velocity_smoother:
     min_velocity: [-0.1, 0.0, -1.0]
     max_accel: [1.5, 0.0, 1.5]
     max_decel: [-1.5, 0.0, -1.5]
-    odom_topic: "odom"
+    odom_topic: /odom
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
-    velocity_timeout: 1.0
+    velocity_timeout: 0.2
 
 collision_monitor:
   ros__parameters:
     enabled: True
     base_frame_id: "base_link"
     odom_frame_id: "odom"
-    cmd_vel_in_topic: "cmd_vel_smoothed"
-    cmd_vel_out_topic: "cmd_vel"
+    cmd_vel_in_topic: /cmd_vel_nav
+    cmd_vel_out_topic: /cmd_vel_drive
     state_topic: "collision_monitor_state"
     transform_tolerance: 0.5 # Increased for smoother performance on Orin
     source_timeout: 0.5
     base_shift_correction: True
     stop_pub_timeout: 1.0
-    enable_stamped_cmd_vel: False # Set to False for Humble/Yellow BO motor drivers
+    enable_stamped_cmd_vel: false
     use_realtime_priority: false
     
     polygons: ["PolygonStop", "PolygonSlow", "FootprintApproach"]
 
     PolygonStop:
       type: "polygon"
-      # Flat list: [x1, y1, x2, y2, x3, y3, x4, y4]
       # A box slightly larger than your 27x15cm robot (approx 30x20cm)
-      points: [0.28, 0.20, 0.28, -0.20, -0.10, -0.20, -0.10, 0.20]
+      points: "[[0.28, 0.20], [0.28, -0.20], [-0.10, -0.20], [-0.10, 0.20]]"
+      polygon_pub_topic: polygon_stop
       action_type: "stop"
       min_points: 3
       visualize: True
@@ -294,7 +296,8 @@ collision_monitor:
     PolygonSlow:
       type: "polygon"
       # A larger box for early slowdown (approx 60cm long, 40cm wide)
-      points: [0.55, 0.35, 0.55, -0.35, -0.15, -0.35, -0.15, 0.35]
+      points: "[[0.55, 0.35], [0.55, -0.35], [-0.15, -0.35], [-0.15, 0.35]]"
+      polygon_pub_topic: polygon_slow
       action_type: "slowdown"
       min_points: 3
       slowdown_ratio: 0.5
@@ -305,6 +308,7 @@ collision_monitor:
       type: "polygon"
       action_type: "approach"
       footprint_topic: "/local_costmap/published_footprint"
+      polygon_pub_topic: footprint_approach
       time_before_collision: 1.2 # Reduced for smaller model
       simulation_time_step: 0.05
       min_points: 3
@@ -327,6 +331,7 @@ collision_monitor:
 
 behavior_server:
   ros__parameters:
+    enable_stamped_cmd_vel: false
     local_costmap_topic: local_costmap/costmap_raw
     global_costmap_topic: global_costmap/costmap_raw
     local_footprint_topic: local_costmap/published_footprint
