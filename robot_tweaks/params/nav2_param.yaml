@@ -43,7 +43,7 @@ controller_server:
       plugin: nav2_graceful_controller::GracefulController
       min_lookahead: 0.4
       max_lookahead: 0.8
-      initial_rotation: true
+      initial_rotation: false
       initial_rotation_threshold: 0.4
       prefer_final_rotation: true
       rotation_scaling_factor: 0.5
@@ -253,14 +253,14 @@ waypoint_follower:
 velocity_smoother:
   ros__parameters:
     enable_stamped_cmd_vel: false
-    smoothing_frequency: 20.0
+    smoothing_frequency: 40.0
     stamp_smoothed_velocity_with_smoothing_time: False
-    scale_velocities: False
+    scale_velocities: True
     feedback: "OPEN_LOOP"
-    max_velocity: [0.35, 0.0, 1.0]
-    min_velocity: [-0.1, 0.0, -1.0]
-    max_accel: [1.5, 0.0, 1.5]
-    max_decel: [-1.5, 0.0, -1.5]
+    max_velocity: [0.20, 0.0, 0.30]
+    min_velocity: [-0.10, 0.0, -0.30]
+    max_accel: [0.20, 0.0, 0.30]
+    max_decel: [-0.40, 0.0, -0.45]
     odom_topic: /odom
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
@@ -271,7 +271,7 @@ collision_monitor:
     enabled: True
     base_frame_id: "base_link"
     odom_frame_id: "odom"
-    cmd_vel_in_topic: /cmd_vel_nav
+    cmd_vel_in_topic: /cmd_vel_smoothed
     cmd_vel_out_topic: /cmd_vel_drive
     state_topic: "collision_monitor_state"
     transform_tolerance: 0.5 # Increased for smoother performance on Orin

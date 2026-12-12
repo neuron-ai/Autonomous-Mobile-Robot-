@@ -2,9 +2,9 @@
 import re
 from .intents import norm, parse_table
 
-PROMPTS = {'WAITING_FOR_TABLE': 'Which table should I deliver to?',
-           'WAITING_FOR_LOAD': 'Is the food loaded?',
-           'WAITING_FOR_PICKUP': 'Please collect your food. Have you collected it?'}
+PROMPTS = {'WAITING_FOR_TABLE':   'Hello team! Nia has arrived. Please load the food on the tray and tell me which table I should deliver it to.',
+           'WAITING_FOR_LOAD': 'May I confirm that the tray is loaded and ready for table {table}?',
+           'WAITING_FOR_PICKUP': 'Hi there! Your food has arrived. Please pick your food from the tray and let me know once you have collected it.'}
 NEG = set('no not nope never dont didnt havent hasnt cant wait later nahi nahin nhi cannot before'.split())
 YES = {'yes','yeah','yep','yes confirmed','confirm yes','yes i have','yes it is'}
 LOAD = re.compile(r'(?:yes )?(?:the )?food (?:is |has been )?loaded(?: successfully)?|(?:yes )?i (?:have )?loaded (?:the )?food|(?:yes )?it is loaded|(?:yes )?loaded')

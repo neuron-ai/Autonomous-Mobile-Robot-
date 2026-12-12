@@ -36,10 +36,10 @@ def generate_launch_description():
     add_server('nav2_controller', 'controller_server', remappings=velocity_output)
     add_server('nav2_smoother', 'smoother_server')
     add_server('nav2_behaviors', 'behavior_server', remappings=velocity_output)
-    # add_server('nav2_velocity_smoother', 'velocity_smoother', remappings=[
-    #     ('cmd_vel', '/cmd_vel_navgation'),
-    #     ('cmd_vel_smoothed', '/cmd_vel_smoothed'),
-    # ])
+    add_server('nav2_velocity_smoother', 'velocity_smoother', remappings=[
+        ('cmd_vel', '/cmd_vel_nav'),
+        ('cmd_vel_smoothed', '/cmd_vel_smoothed'),
+    ])
     add_server('nav2_collision_monitor', 'collision_monitor')
 
     add_server('nav2_bt_navigator', 'bt_navigator', remappings=[
@@ -50,18 +50,7 @@ def generate_launch_description():
     })
 
     actions.extend([
-        # Node(
-        #     package='robot_navigation_manager',
-        #     executable='motion_supervisor',
-        # ),
-        # Node(
-        #     package='robot_navigation_manager',
-        #     executable='navigation_manager',
-        #     parameters=[{
-        #         'map_id': ParameterValue(LaunchConfiguration('map_id'), value_type=str),
-        #         'use_sim_time': use_sim_time,
-        #     }],
-        # ),
+
         Node(
             package='nav2_lifecycle_manager',
             executable='lifecycle_manager',

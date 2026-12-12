@@ -1,4 +1,4 @@
-/diff_drive:
+diff_drive_node:
   ros__parameters:
     port: "/dev/ZLAC"
     baud: 115200
@@ -8,6 +8,7 @@
     wheel_base: 0.51
     ticks_per_rev: 16385.0
 
+    cmd_topic: "/cmd_vel_drive"
     odom_topic: "/encoder_odom"
 
     publish_tf: false

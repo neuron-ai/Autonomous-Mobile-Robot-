@@ -83,10 +83,10 @@ class NiaNode(Node):
                 except queue.Empty: break
                 if token!=self.capture_token(): continue
                 if command=='WAIT':
-                    self.speaker.say('Okay. I will wait.')
+                    self.speaker.say('Of course! Take your time. Please let me know when its ready.')
                 elif command:
                     self.pending=True; self.pub.publish(String(data=command)); self.get_logger().info(f'VOICE -> {command}; waiting for manager status')
-                else: self.speaker.say('Please say the table number.' if self.state=='WAITING_FOR_TABLE' else 'Please confirm clearly, or say not yet.')
+                else: self.speaker.say('Please say the table number.' if self.state=='WAITING_FOR_TABLE' else 'Please confirm clearly,   or say not yet.')
     def close(self):
         with self.lock:
             self.closed=True; self.epoch+=1; self.speaker.close()
